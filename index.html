@@ -131,7 +131,48 @@ priceHistory:[]
 };
 
 let game = JSON.parse(localStorage.getItem("hardamGold")) || initial;
+async function fetchAntamPrice(){
+ const year = new Date().getFullYear();
 
+ const URL =
+ `https://raw.githubusercontent.com/hafidznrg/gold-price-tracker/main/data/prices/logammulia/${year}.csv`;
+
+ try{
+  const response = await fetch(URL,{cache:"no-store"});
+  if(!response.ok) throw new Error("Data harga tidak ditemukan");
+
+  const csv = await response.text();
+  const lines = csv.trim().split(/\r?\n/);
+
+  const rows = lines.slice(1).map(line=>line.split(","));
+
+  const data = rows.filter(r=>
+   r[1]==="logammulia" &&
+   r[2]==="antam" &&
+   r[3]==="gold_bar" &&
+   Number(r[5])===1 &&
+   Number(r[7])>0 &&
+   Number(r[8])>0
+  ).sort((a,b)=>a[0].localeCompare(b[0]));
+
+  if(!data.length) throw new Error("Harga Antam kosong");
+
+  const latest = data[data.length-1];
+
+  game.buy = Number(latest[7]);
+  game.sell = Number(latest[8]);
+
+  document.getElementById("priceDate").textContent=latest[0];
+  document.getElementById("priceStatus").textContent=
+   "Terhubung • Sumber: Momen Emas / Logam Mulia";
+
+  update();
+
+ }catch(error){
+  document.getElementById("priceStatus").textContent=
+   "Gagal mengambil harga: "+error.message;
+ }
+}
 function money(n){
  return "Rp"+Math.round(n).toLocaleString("id-ID");
 }
@@ -202,6 +243,7 @@ function sellGold(){
  game.capital-=Math.min(game.capital,amount);
  addHistory("Jual "+grams.toFixed(4)+" gram senilai "+money(amount));
  update();
+fetchAntamPrice();
 }
 function advanceDay(){
  game.day++;
