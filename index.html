@@ -270,16 +270,40 @@ function sellGold(){
  update();
 }
 function advanceDay(){
+
+ const nextDate = new Date(game.date + "T00:00:00");
+ nextDate.setDate(nextDate.getDate() + 1);
+
+ game.date = nextDate.toISOString().slice(0,10);
  game.day++;
- const date=new Date(game.date+"T12:00:00");
- date.setDate(date.getDate()+1);
- game.date=date.toISOString().slice(0,10);
- const change=(Math.random()*0.02)-0.009;
- game.buy=Math.round(game.buy*(1+change));
- game.sell=Math.round(game.buy*0.98);
- game.portfolioHistory.push(game.cash+game.grams*game.sell);
+
+ const historical = getHistoricalAntamPrice(game.date);
+
+ if(historical){
+  game.buy = historical.buy;
+  game.sell = historical.sell;
+
+  document.getElementById("priceStatus").textContent =
+   "Harga historis Antam • Data Momen Emas";
+ }else{
+  const change = (Math.random()*0.02)-0.009;
+
+  game.buy = Math.round(game.buy*(1+change));
+  game.sell = Math.round(game.buy*0.98);
+
+  document.getElementById("priceStatus").textContent =
+   "PROYEKSI SIMULASI • Bukan harga aktual Antam";
+ }
+
+ document.getElementById("priceDate").textContent = game.date;
+
+ game.portfolioHistory.push(
+  game.cash + (game.grams * game.sell)
+ );
+
  game.priceHistory.push(game.buy);
- addHistory("Hari baru. Harga beli: "+money(game.buy));
+
+ save();
  update();
 }
 function resetGame(){
