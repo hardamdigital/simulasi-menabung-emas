@@ -194,14 +194,6 @@ function getHistoricalAntamPrice(targetDate){
  return data || null;
 }
 
- const data = antamHistory.filter(item=>
-  item.date <= targetDate
- );
-
- if(!data.length){
-  return null;
- }
-
  return data[data.length-1];
 }
  
