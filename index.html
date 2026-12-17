@@ -289,28 +289,14 @@ function advanceDay(){
 
   document.getElementById("priceStatus").textContent =
    "Harga historis Antam • Data Momen Emas";
-
  }else{
   const change = (Math.random()*0.02)-0.009;
-
   game.buy = Math.round(game.buy*(1+change));
   game.sell = Math.round(game.buy*0.98);
 
   document.getElementById("priceStatus").textContent =
    "PROYEKSI SIMULASI • Bukan harga aktual Antam";
  }
-
- document.getElementById("priceDate").textContent = game.date;
-
- game.portfolioHistory.push(
-  game.cash + (game.grams * game.sell)
- );
-
- game.priceHistory.push(game.buy);
-
- save();
- update();
-}
 
  document.getElementById("priceDate").textContent = game.date;
 
