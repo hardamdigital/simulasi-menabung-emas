@@ -131,38 +131,50 @@ priceHistory:[]
 };
 
 let game = JSON.parse(localStorage.getItem("hardamGold")) || initial;
+
+let antamHistory = [];
+
 async function fetchAntamPrice(){
- const year = new Date().getFullYear();
-
- const URL =
- `https://raw.githubusercontent.com/hafidznrg/gold-price-tracker/main/data/prices/logammulia/${year}.csv`;
-
  try{
+  const year = new Date().getFullYear();
+
+  const URL =
+  `https://raw.githubusercontent.com/hafidznrg/gold-price-tracker/main/data/prices/logammulia/${year}.csv`;
+
   const response = await fetch(URL,{cache:"no-store"});
-  if(!response.ok) throw new Error("Data harga tidak ditemukan");
+
+  if(!response.ok){
+   throw new Error("Gagal mengambil data CSV");
+  }
 
   const csv = await response.text();
   const lines = csv.trim().split(/\r?\n/);
 
   const rows = lines.slice(1).map(line=>line.split(","));
 
-  const data = rows.filter(r=>
+  antamHistory = rows.filter(r=>
    r[1]==="logammulia" &&
    r[2]==="antam" &&
    r[3]==="gold_bar" &&
    Number(r[5])===1 &&
    Number(r[7])>0 &&
    Number(r[8])>0
-  ).sort((a,b)=>a[0].localeCompare(b[0]));
+  ).map(r=>({
+   date:r[0],
+   buy:Number(r[7]),
+   sell:Number(r[8])
+  })).sort((a,b)=>a.date.localeCompare(b.date));
 
-  if(!data.length) throw new Error("Harga Antam kosong");
+  if(!antamHistory.length){
+   throw new Error("Riwayat harga Antam kosong");
+  }
 
-  const latest = data[data.length-1];
+  const latest = antamHistory[antamHistory.length-1];
 
-  game.buy = Number(latest[7]);
-  game.sell = Number(latest[8]);
+  game.buy = latest.buy;
+  game.sell = latest.sell;
 
-  document.getElementById("priceDate").textContent=latest[0];
+  document.getElementById("priceDate").textContent=latest.date;
   document.getElementById("priceStatus").textContent=
    "Terhubung • Sumber: Momen Emas / Logam Mulia";
 
@@ -170,9 +182,10 @@ async function fetchAntamPrice(){
 
  }catch(error){
   document.getElementById("priceStatus").textContent=
-   "Gagal mengambil harga: "+error.message;
+   "Gagal mengambil data: "+error.message;
  }
 }
+
 function money(n){
  return "Rp"+Math.round(n).toLocaleString("id-ID");
 }
