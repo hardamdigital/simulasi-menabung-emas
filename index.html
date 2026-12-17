@@ -185,7 +185,19 @@ async function fetchAntamPrice(){
    "Gagal mengambil data: "+error.message;
  }
 }
+function getHistoricalAntamPrice(targetDate){
 
+ const data = antamHistory.filter(item=>
+  item.date <= targetDate
+ );
+
+ if(!data.length){
+  return null;
+ }
+
+ return data[data.length-1];
+}
+ 
 function money(n){
  return "Rp"+Math.round(n).toLocaleString("id-ID");
 }
