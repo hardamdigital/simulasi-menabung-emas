@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Menabung Emas by HARDAM</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#18263a;border-bottom:1px solid #334155}
+header h2{margin:0;color:#e7bd65}
+header p{color:#aab6c7;font-size:13px}
+main{max-width:950px;margin:auto;padding:18px}
+.card{background:#1c2b40;border:1px solid #34445a;border-radius:14px;padding:18px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.small{color:#aab6c7;font-size:13px}
+.value{font-size:23px;font-weight:bold;margin-top:8px}
+.green{color:#4ade80}
+.gold{color:#e7bd65}
+button{border:0;border-radius:9px;padding:13px;font-weight:bold;cursor:pointer}
+.buy{background:#d6aa4e;color:#172033}
+.sell{background:#34465e;color:white}
+.advance{background:#23865d;color:white;width:100%;margin-top:12px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #52647c;background:#101827;color:white;margin:10px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h3{margin-top:0}
+canvas{max-height:260px}
+footer{text-align:center;color:#8b9bb0;padding:25px;font-size:12px}
+@media(max-width:500px){.value{font-size:19px}main{padding:12px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>✦ HARDAM GOLD</h2>
+<p>SIMULASI MENABUNG EMAS BY HARDAM</p>
+</header>
+
+<main>
+<div class="card">
+<div class="small">TOTAL KEKAYAAN</div>
+<div class="value gold" id="wealth">Rp1.000.000</div>
+<p class="small">Tanggal simulasi: <b id="date"></b></p>
+<p class="small">Hari ke-<b id="day">1</b> | <b id="mode">DEMO</b></p>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="small">SALDO INVESTASI</div>
+<div class="value" id="cash">Rp1.000.000</div>
+</div>
+<div class="card">
+<div class="small">EMAS DIMILIKI</div>
+<div class="value gold" id="grams">0,0000 gram</div>
+</div>
+<div class="card">
+<div class="small">NILAI JUAL PORTOFOLIO</div>
+<div class="value" id="asset">Rp0</div>
+</div>
+<div class="card">
+<div class="small">UNTUNG / RUGI</div>
+<div class="value green" id="profit">Rp0</div>
+</div>
+</div>
+
+<div class="card">
+<h3>Harga Emas (DEMO)</h3>
+<div class="grid">
+<div>
+<div class="small">Harga beli / gram</div>
+<div class="value gold" id="buyPrice"></div>
+</div>
+<div>
+<div class="small">Harga jual / gram</div>
+<div class="value" id="sellPrice"></div>
+</div>
+</div>
+<p class="small">Harga ini hanya untuk pengujian game, bukan harga pasar aktual.</p>
+</div>
+
+<div class="card">
+<h3>Transaksi Emas</h3>
+<label class="small">Nominal transaksi (rupiah)</label>
+<input type="number" id="amount" value="100000" min="1">
+<div class="actions">
+<button class="buy" onclick="buyGold()">BELI EMAS</button>
+<button class="sell" onclick="sellGold()">JUAL EMAS</button>
+</div>
+</div>
+
+<div class="card">
+<h3>Grafik Perkembangan Portofolio</h3>
+<canvas id="portfolioChart"></canvas>
+</div>
+
+<div class="card">
+<h3>Grafik Harga Emas</h3>
+<canvas id="priceChart"></canvas>
+</div>
+
+<div class="card">
+<h3>Perjalanan Waktu</h3>
+<p class="small">Tekan tombol untuk maju satu hari dalam permainan.</p>
+<button class="advance" onclick="advanceDay()">📅 MAJU 1 HARI</button>
+<button class="sell" style="width:100%;margin-top:10px" onclick="resetGame()">RESET PERMAINAN</button>
+</div>
+
+<div class="card">
+<h3>Riwayat Transaksi</h3>
+<div id="history" class="small">Belum ada transaksi.</div>
+</div>
+</main>
+
+<footer>SIMULASI MENABUNG EMAS BY HARDAM © 2026</footer>
+
+<script>
+const initial = {
+cash:1000000,
+grams:0,
+capital:0,
+day:1,
+date:"2026-12-17",
+buy:1500000,
+sell:1470000,
+history:[],
+portfolioHistory:[],
+priceHistory:[]
+};
+
+let game = JSON.parse(localStorage.getItem("hardamGold")) || initial;
+
+function money(n){
+ return "Rp"+Math.round(n).toLocaleString("id-ID");
+}
+function save(){
+ localStorage.setItem("hardamGold",JSON.stringify(game));
+}
+function addHistory(text){
+ game.history.unshift("Hari "+game.day+" - "+text);
+}
+function update(){
+ const asset=game.grams*game.sell;
+ const wealth=game.cash+asset;
+ const profit=wealth-(1000000);
+ document.getElementById("wealth").textContent=money(wealth);
+ document.getElementById("cash").textContent=money(game.cash);
+ document.getElementById("grams").textContent=game.grams.toFixed(4)+" gram";
+ document.getElementById("asset").textContent=money(asset);
+ document.getElementById("profit").textContent=(profit>=0?"+":"")+money(profit);
+ document.getElementById("profit").style.color=profit>=0?"#4ade80":"#fb7185";
+ document.getElementById("buyPrice").textContent=money(game.buy);
+ document.getElementById("sellPrice").textContent=money(game.sell);
+ document.getElementById("day").textContent=game.day;
+ document.getElementById("date").textContent=game.date;
+ document.getElementById("mode").textContent="PROYEKSI DEMO";
+ document.getElementById("history").innerHTML=
+ game.history.length?game.history.map(x=>"<p>"+x+"</p>").join(""):"Belum ada transaksi.";
+ if(game.portfolioHistory.length===0){
+  game.portfolioHistory.push(1000000);
+  game.priceHistory.push(game.buy);
+ }
+ portfolioChart.data.labels=game.portfolioHistory.map((_,i)=>"Hari "+(i+1));
+ portfolioChart.data.datasets[0].data=game.portfolioHistory;
+ portfolioChart.update();
+ priceChart.data.labels=game.priceHistory.map((_,i)=>"Hari "+(i+1));
+ priceChart.data.datasets[0].data=game.priceHistory;
+ priceChart.update();
+ save();
+}
+
+const portfolioChart=new Chart(document.getElementById("portfolioChart"),{
+ type:"line",
+ data:{labels:[],datasets:[{label:"Nilai portofolio",data:[],borderColor:"#55d6a0",tension:.3,fill:false}]},
+ options:{responsive:true,plugins:{legend:{labels:{color:"white"}}},scales:{x:{ticks:{color:"#aab6c7"}},y:{ticks:{color:"#aab6c7"}}}}
+});
+const priceChart=new Chart(document.getElementById("priceChart"),{
+ type:"line",
+ data:{labels:[],datasets:[{label:"Harga beli emas",data:[],borderColor:"#e7bd65",tension:.3,fill:false}]},
+ options:{responsive:true,plugins:{legend:{labels:{color:"white"}}},scales:{x:{ticks:{color:"#aab6c7"}},y:{ticks:{color:"#aab6c7"}}}}
+});
+
+function buyGold(){
+ const amount=Number(document.getElementById("amount").value);
+ if(amount<=0||amount>game.cash){alert("Saldo tidak mencukupi atau nominal tidak valid.");return;}
+ const grams=amount/game.buy;
+ game.cash-=amount;
+ game.grams+=grams;
+ game.capital+=amount;
+ addHistory("Beli "+grams.toFixed(4)+" gram senilai "+money(amount));
+ update();
+}
+function sellGold(){
+ const amount=Number(document.getElementById("amount").value);
+ if(amount<=0){alert("Masukkan nominal yang valid.");return;}
+ const grams=amount/game.sell;
+ if(grams>game.grams){alert("Emas tidak mencukupi.");return;}
+ game.grams-=grams;
+ game.cash+=amount;
+ game.capital-=Math.min(game.capital,amount);
+ addHistory("Jual "+grams.toFixed(4)+" gram senilai "+money(amount));
+ update();
+}
+function advanceDay(){
+ game.day++;
+ const date=new Date(game.date+"T12:00:00");
+ date.setDate(date.getDate()+1);
+ game.date=date.toISOString().slice(0,10);
+ const change=(Math.random()*0.02)-0.009;
+ game.buy=Math.round(game.buy*(1+change));
+ game.sell=Math.round(game.buy*0.98);
+ game.portfolioHistory.push(game.cash+game.grams*game.sell);
+ game.priceHistory.push(game.buy);
+ addHistory("Hari baru. Harga beli: "+money(game.buy));
+ update();
+}
+function resetGame(){
+ if(!confirm("Yakin ingin menghapus seluruh progres dan mulai lagi?"))return;
+ localStorage.removeItem("hardamGold");
+ location.reload();
+}
+if(!game.portfolioHistory.length)game.portfolioHistory=[1000000];
+if(!game.priceHistory.length)game.priceHistory=[game.buy];
+update();
+</script>
+</body>
+</html>
