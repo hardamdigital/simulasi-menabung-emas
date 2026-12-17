@@ -194,7 +194,8 @@ function getHistoricalAntamPrice(targetDate){
  return data || null;
 }
 
- return data[data.length-1];
+function money(n){
+ return "Rp"+Math.round(n).toLocaleString("id-ID");
 }
  
 function money(n){
