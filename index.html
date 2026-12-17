@@ -243,7 +243,6 @@ function sellGold(){
  game.capital-=Math.min(game.capital,amount);
  addHistory("Jual "+grams.toFixed(4)+" gram senilai "+money(amount));
  update();
-fetchAntamPrice();
 }
 function advanceDay(){
  game.day++;
@@ -266,6 +265,7 @@ function resetGame(){
 if(!game.portfolioHistory.length)game.portfolioHistory=[1000000];
 if(!game.priceHistory.length)game.priceHistory=[game.buy];
 update();
+ fetchAntamPrice();
 </script>
 </body>
 </html>
