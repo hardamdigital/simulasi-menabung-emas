@@ -275,9 +275,10 @@ function advanceDay(){
  nextDate.setDate(nextDate.getDate() + 1);
 
  game.date =
- nextDate.getFullYear() + "-" +
- String(nextDate.getMonth()+1).padStart(2,"0") + "-" +
- String(nextDate.getDate()).padStart(2,"0");
+  nextDate.getFullYear() + "-" +
+  String(nextDate.getMonth()+1).padStart(2,"0") + "-" +
+  String(nextDate.getDate()).padStart(2,"0");
+
  game.day++;
 
  const historical = getHistoricalAntamPrice(game.date);
@@ -288,6 +289,7 @@ function advanceDay(){
 
   document.getElementById("priceStatus").textContent =
    "Harga historis Antam • Data Momen Emas";
+
  }else{
   const change = (Math.random()*0.02)-0.009;
 
@@ -297,6 +299,18 @@ function advanceDay(){
   document.getElementById("priceStatus").textContent =
    "PROYEKSI SIMULASI • Bukan harga aktual Antam";
  }
+
+ document.getElementById("priceDate").textContent = game.date;
+
+ game.portfolioHistory.push(
+  game.cash + (game.grams * game.sell)
+ );
+
+ game.priceHistory.push(game.buy);
+
+ save();
+ update();
+}
 
  document.getElementById("priceDate").textContent = game.date;
 
