@@ -187,6 +187,13 @@ async function fetchAntamPrice(){
 }
 function getHistoricalAntamPrice(targetDate){
 
+ const data = antamHistory.find(item=>
+  item.date === targetDate
+ );
+
+ return data || null;
+}
+
  const data = antamHistory.filter(item=>
   item.date <= targetDate
  );
